@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0f2a33"/>
+  <circle cx="256" cy="256" r="196" fill="#17414c" stroke="#f2a93b" stroke-width="14"/>
+  <path d="M256 78v34M256 400v34M78 256h34M400 256h34" stroke="#f6e7c8" stroke-width="14" stroke-linecap="round"/>
+  <!-- cola -->
+  <path d="M190 300 92 392l28 16 110-80z" fill="#1b7f8c"/>
+  <!-- cuerpo y cabeza de urraca -->
+  <path d="M176 292c0-60 46-98 94-104 6-38 34-60 66-56 26 3 44 20 48 44l48 18-48 14c-4 22-12 34-22 44 2 66-48 112-106 108-48-3-80-30-80-68z" fill="#15121b"/>
+  <path d="M236 352c34 20 90 6 110-48 6-18 8-34 6-48-24 40-72 68-116 96z" fill="#f6efe0"/>
+  <path d="M188 290c12-50 58-76 118-70-10 52-56 90-118 70z" fill="#2a8c82"/>
+  <path d="M206 286c24-28 48-42 80-48" fill="none" stroke="#8fe0d0" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="346" cy="170" r="12" fill="#f6efe0"/><circle cx="349" cy="170" r="6" fill="#15121b"/>
+  <!-- lo que brilla -->
+  <path d="M424 188l10 30 30 10-30 10-10 30-10-30-30-10 30-10z" fill="#f2a93b"/>
+  <path d="M250 384v30m40-36 6 34" stroke="#f2a93b" stroke-width="12" stroke-linecap="round"/>
+</svg>

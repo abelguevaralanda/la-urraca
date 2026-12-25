@@ -1,0 +1,15 @@
+{
+  "name": "La Urraca",
+  "short_name": "La Urraca",
+  "description": "Una persecución alrededor del mundo",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f2a33",
+  "theme_color": "#0f2a33",
+  "icons": [
+    { "src": "./img/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./img/icono-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
