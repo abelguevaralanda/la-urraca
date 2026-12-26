@@ -6,7 +6,7 @@ import * as M from './motor.js';
 import { escena } from './escenas.js';
 import { retratoLadron, retratoTestigo, icono } from './retratos.js';
 import { mapa, animarVuelo } from './mapa.js';
-import { escabullirse, caePluma, desenlace } from './animaciones.js';
+import { escabullirse, caePluma, desenlace, tramitarOrden } from './animaciones.js';
 import * as Audio from './audio.js';
 
 const CLAVE = 'urraca:partida';
@@ -482,7 +482,12 @@ const ACCIONES = {
     S.caso = r.caso;
     if (cerrarSiTerminado()) return;
     guardar(); pintar(); pintarCandidatos();
-    if (r.ok) { efecto('orden'); anunciarEnCapa(`Orden concedida contra ${LADRON[S.caso.orden].alias}.`); }
+    if (r.ok) {
+      const l = LADRON[S.caso.orden];
+      efecto('orden');
+      anunciarEnCapa(`Orden concedida contra ${l.alias}.`);
+      tramitarOrden(capa, { retrato: retratoLadron(l), nombre: l.nombre, alSellar: () => efecto('sello') });
+    }
   },
   continente(c) {
     filtro.continente = c;

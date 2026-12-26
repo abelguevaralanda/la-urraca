@@ -58,3 +58,24 @@ export function desenlace(raiz, ganado) {
   const e = lienzo(marco, 2600);
   e.innerHTML = ganado ? `<div class="jaula">${'<i></i>'.repeat(7)}</div>` : plumas(12, 'estallido');
 }
+
+const PAJARITA = `<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M8 52 L58 44 L44 78Z" fill="#e9d6ae"/><path d="M58 44 L112 30 L60 72 L44 78Z" fill="#f6e7c8"/><path class="o-ala" d="M44 58 L34 4 L78 46Z" fill="#fffaf0" stroke="#e9d6ae"/><path d="M112 30 L96 28 L92 36Z" fill="#f2a93b"/></svg>`;
+/** La Oficina tramita la orden: brújula, papel impreso, sello y pajarita que sale a entregarla. Un toque la salta. */
+export function tramitarOrden(capa, { retrato, nombre, alSellar } = {}) {
+  if (!capa || quieto()) return;
+  capa.querySelector(':scope > .tramite')?.remove();
+  const e = document.createElement('div');
+  e.className = 'tramite';
+  e.setAttribute('aria-hidden', 'true');
+  e.innerHTML = `<div class="o-mesa">
+    <svg class="o-brujula" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="#17414c" stroke="#f2a93b" stroke-width="7"/><path d="M60 14v10M60 96v10M14 60h10M96 60h10" stroke="#f6e7c8" stroke-width="5" stroke-linecap="round"/><g class="o-aguja"><path d="M60 20 L70 60 H50Z" fill="#e4572e"/><path d="M60 100 L50 60 H70Z" fill="#f6e7c8"/></g><circle cx="60" cy="60" r="6" fill="#f2a93b"/></svg>
+    <div class="o-ranura"></div>
+    <div class="o-salida"><div class="o-papel"><b>Orden de detención</b><div class="o-cara">${retrato}</div><strong></strong><i></i><i></i><span class="o-sello">Concedida</span></div></div>
+    <div class="o-pajarita">${PAJARITA}</div></div>`;
+  e.querySelector('strong').textContent = nombre;
+  capa.append(e);
+  const sello = setTimeout(() => { if (e.isConnected) alSellar?.(); }, 1750);
+  const fin = () => { clearTimeout(sello); e.remove(); };
+  e.addEventListener('click', fin);
+  setTimeout(fin, 3500);
+}

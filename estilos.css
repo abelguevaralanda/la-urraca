@@ -282,3 +282,26 @@ html:has(dialog[open]){overflow:hidden}
 @keyframes golpe{40%{translate:0 9px}}
 @keyframes sella{from{opacity:0;scale:2.6}to{opacity:1;scale:1}}
 @keyframes se-larga{0%{translate:0 0}25%{translate:-7px 4px;rotate:-3deg}45%{translate:9px 0;rotate:4deg}55%{opacity:1}72%{translate:70px -90px;rotate:22deg;scale:.6;opacity:0}73%{translate:0 0;rotate:0deg;scale:1;opacity:0}100%{opacity:1}}
+
+/* Tramitar la orden */
+.tramite{position:absolute;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;background:rgb(10 29 37/.96);animation:telon 3.5s linear both}
+.o-mesa{position:relative;width:min(230px,62vw);display:grid;justify-items:center}
+.o-brujula{width:84px;height:84px}
+.o-aguja{transform-origin:60px 60px;animation:busca 1.6s cubic-bezier(.3,0,.2,1) both}
+.o-ranura{width:112%;height:12px;margin-top:.8rem;border-radius:6px;background:#050f13;border:2px solid var(--calendula);position:relative;z-index:1}
+.o-salida{width:100%;overflow:hidden;padding-bottom:6px;margin-top:-6px}
+.o-papel{position:relative;display:grid;justify-items:center;gap:.45rem;padding:1.1rem 1rem 2.6rem;background:var(--papel);color:var(--noche);animation:imprime 1.1s steps(9) .35s both,pliega .4s ease-in 2.35s forwards}
+.o-papel b{font:700 .95rem var(--rotulo);letter-spacing:.14em;text-transform:uppercase}
+.o-papel strong{font:700 1.25rem var(--rotulo);text-align:center}
+.o-papel i{width:82%;height:4px;background:var(--noche);opacity:.22}
+.o-cara{width:52%}.o-cara svg{display:block;width:100%;height:auto}
+.o-sello{position:absolute;right:.4rem;bottom:.5rem;rotate:-13deg;padding:.1rem .5rem;border:4px solid var(--teja);background:rgb(246 231 200/.88);color:var(--teja);font:700 1.45rem var(--rotulo);letter-spacing:.1em;text-transform:uppercase;animation:sella .25s cubic-bezier(.5,0,.3,1.4) 1.65s both}
+.o-pajarita{position:absolute;left:50%;top:55%;width:110px;margin-left:-55px;animation:entrega .95s ease-in 2.5s both}
+.o-pajarita svg{display:block;width:100%;overflow:visible}
+.o-ala{transform-origin:60px 52px;animation:aletea .16s ease-in-out infinite alternate}
+@keyframes telon{0%{opacity:0}6%,92%{opacity:1}100%{opacity:0}}
+@keyframes busca{0%{rotate:0deg}35%{rotate:400deg}60%{rotate:250deg}80%{rotate:430deg}100%{rotate:405deg}}
+@keyframes imprime{from{translate:0 -101%}to{translate:0 0}}
+@keyframes pliega{to{scale:.15;rotate:50deg;opacity:0}}
+@keyframes entrega{0%{opacity:0;scale:.4;translate:0 0}18%{opacity:1;scale:1}100%{opacity:1;translate:75vw -70vh;rotate:-12deg}}
+@media (min-width:900px) and (min-height:700px){.o-mesa{width:320px}.o-brujula{width:110px;height:110px}.o-papel strong{font-size:1.6rem}}

@@ -1,5 +1,5 @@
 // Cambiar VERSION al publicar archivos nuevos que deban sustituir a los cacheados.
-const VERSION = 'urraca-v2';
+const VERSION = 'urraca-v3';
 const BASE = ['./', './index.html', './estilos.css', './manifest.webmanifest', './icono.svg',
   ...['main', 'motor', 'escenas', 'retratos', 'mapa', 'audio', 'animaciones'].map(n => `./js/${n}.js`),
   ...['ciudades', 'banda', 'textos', 'ilustradas'].map(n => `./js/datos/${n}.js`)];
