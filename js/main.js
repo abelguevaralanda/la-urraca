@@ -6,6 +6,7 @@ import * as M from './motor.js';
 import { escena } from './escenas.js';
 import { retratoLadron, retratoTestigo, icono } from './retratos.js';
 import { mapa, animarVuelo } from './mapa.js';
+import { escabullirse, caePluma, desenlace } from './animaciones.js';
 import * as Audio from './audio.js';
 
 const CLAVE = 'urraca:partida';
@@ -387,6 +388,7 @@ function cerrarSiTerminado() {
   S.ui.capa = null;
   if (capa.open) capa.close();
   ir('resultado');
+  desenlace(app, S.ui.resultado.caso.estado === 'ganado');
   return true;
 }
 const aDormir = 'Has dormido hasta las 7:00. El reloj no perdona.';
@@ -419,18 +421,29 @@ const ACCIONES = {
   visitar(lugar) {
     const k = S.caso, clave = `${k.ciudad}:${lugar}`;
     S.ui.lugar = lugar;
+    let espera = 0, novedad = null;
     if (!k.visitados[clave]) {
       const r = M.visitar(k, lugar);
       S.caso = r.caso;
       if (cerrarSiTerminado()) return;
+      novedad = r;
       efecto('pista');
       if (r.durmio) anunciar(aDormir);
     } else efecto('clic');
     guardar(); pintar();
     app.querySelector(`[data-accion="visitar"][data-dato="${lugar}"]`)?.focus({ preventScroll: true });
+    const cartel = app.querySelector('.cartel');
+    if (novedad?.clase === 'cerca') {
+      scrollTo(0, 0);
+      const vez = Object.entries(S.caso.visitados).filter(([c, v]) => c.startsWith(`${S.caso.ciudad}:`) && v.clase === 'cerca').length - 1;
+      espera = escabullirse(cartel, vez);
+      if (espera) efecto('huida');
+    } else if (novedad?.clase === 'pista' && novedad.texto.includes('una pluma al suelo')) caePluma(cartel);
     const t = app.querySelector('.testimonio'), barra = app.querySelector('.barra');
     const tapado = t.getBoundingClientRect().bottom > (matchMedia('(min-width: 900px)').matches ? innerHeight : barra.getBoundingClientRect().top);
-    if (tapado) t.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (tapado) setTimeout(() => {
+      if (S.ui.vista === 'investigar' && S.ui.lugar === lugar) t.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }, espera);
   },
   capa(nombre) { efecto('clic'); abrirCapa(nombre); },
   'cerrar-capa': cerrarCapa,

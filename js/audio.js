@@ -121,6 +121,10 @@ export function efecto(nombre) {
     case 'orden': [67, 67, 74].forEach((m, i) => nota(m, t + i * 0.13, i === 2 ? 0.5 : 0.11, { tipo: 'square', vol: 0.07 })); break;
     case 'exito': [62, 66, 69, 74, 78].forEach((m, i) => nota(m, t + i * 0.12, i === 4 ? 1 : 0.3, { vol: 0.16 })); break;
     case 'fracaso': [65, 64, 61, 53].forEach((m, i) => nota(m, t + i * 0.22, i === 3 ? 1 : 0.3, { tipo: 'sawtooth', vol: 0.07 })); break;
+    case 'huida': // aleteo: golpes graves cada vez más rápidos y un destello al final
+      [0, 0.4, 0.75, 1.05, 1.3, 1.5].forEach((d, i) => nota(43 + i * 2, t + d, 0.12, { tipo: 'triangle', vol: 0.16, ataque: 0.004, hasta: 36 + i }));
+      nota(93, t + 1.75, 0.5, { tipo: 'sine', vol: 0.07 });
+      break;
     case 'sello':
       nota(40, t, 0.18, { tipo: 'sine', vol: 0.45, ataque: 0.003, hasta: 28 });
       nota(64, t, 0.05, { tipo: 'square', vol: 0.08, ataque: 0.002, hasta: 40 });
