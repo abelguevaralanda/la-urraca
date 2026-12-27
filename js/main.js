@@ -305,9 +305,11 @@ function pintarCandidatos(el = capa) {
   el.querySelector('.vigente').innerHTML = vigente
     ? `Orden vigente: <strong>${esc(vigente.nombre)}, ${esc(vigente.alias)}</strong>. Puedes cambiarla pidiendo otra.`
     : 'Todavía no tienes orden. Sin ella no podrás detener a nadie.';
+  const probados = M.rasgosProbados(k).length, exigidos = M.rasgosExigidos(k);
   const motivo = c.length === 0 ? 'Nadie encaja con esos rasgos: revisa alguno.'
     : c.length > 1 ? `Para pedir la orden tiene que quedar una sola persona. Quedan ${c.length}.`
-    : c[0].id === k.orden ? 'Ya tienes la orden contra esta persona.' : '';
+    : c[0].id === k.orden ? 'Ya tienes la orden contra esta persona.'
+    : probados < exigidos ? `Una sospecha no basta. Los testigos te han contado ${probados} de los ${exigidos} rasgos que exige la Oficina.` : '';
   el.querySelector('.candidatos').innerHTML = `
     <p class="cuenta" role="status"><b>${c.length}</b> ${c.length === 1 ? 'candidato' : 'candidatos'}</p>
     ${c.length && c.length <= 6 ? `<ul class="mini-fichas">${c.map(l => `<li>${retratoLadron(l)}<span>${esc(mayus(l.alias))}<small>${esc(l.nombre)}</small></span></li>`).join('')}</ul>` : ''}
@@ -362,7 +364,7 @@ function preguntar(titulo, cuerpo, si, accion) {
 const AYUDA = `<ol class="ayuda">
   <li><b>Pregunta.</b> Visita los lugares de cada ciudad (2 h cada uno). Los testigos cuentan a dónde huyó y cómo era.</li>
   <li><b>Vuela.</b> Con el Almanaque, deduce el destino. Si nadie ha visto nada, vuelve atrás.</li>
-  <li><b>Pide la orden.</b> Apunta los rasgos hasta que quede una sola persona (2 h).</li>
+  <li><b>Pide la orden.</b> Apunta los rasgos hasta que quede una sola persona (2 h). La Oficina exige 3 rasgos contados por testigos, y 4 desde el tercer rango.</li>
   <li><b>Detén.</b> En la última ciudad, deduce en qué lugar se esconde. Sin la orden correcta, escapa.</li>
   <li><b>Vigila el reloj.</b> Por la noche se duerme, y el plazo sigue corriendo.</li></ol>`;
 

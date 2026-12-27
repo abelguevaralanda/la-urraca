@@ -11,7 +11,7 @@ Caso (JSON serializable): `{tipo:'normal'|'golpe1'|'golpe2'|'final', titulo, tex
 - `visitar(caso, lugar, rng?)` -> `{caso, testigo, texto, clase:'pista'|'nadie'|'cerca'|'arresto', durmio}`; repetir visita devuelve lo guardado sin coste
 - `horasVuelo(a, b)`; `viajar(caso, ciudad)` -> `{caso, horas, durmio}`
 - `candidatos(rasgosParciales, carrera)` -> [ladrones]; la Urraca solo figura si el caso final está desbloqueado (18 resueltos)
-- `pedirOrden(caso, rasgosParciales, carrera)` -> `{caso, ok, candidatos}`; cuesta 2 h; ok solo con un único candidato
+- `pedirOrden(caso, rasgosParciales, carrera)` -> `{caso, ok, candidatos}`; cuesta 2 h; ok solo con un único candidato y `rasgosProbados(caso)` >= `rasgosExigidos(caso)`
 - `cerrarCaso(carrera, caso)` -> `{carrera, ascenso:null|nombreRango}`
 - `reloj(t)` -> `{dia:'lunes'.., hora:0-23, noche:boolean}`; t = horas desde el lunes 8:00
 - `restante(caso)`

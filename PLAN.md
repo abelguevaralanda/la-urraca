@@ -15,11 +15,11 @@ Es un juego original del género que te gustaba. Nombre, personajes, dibujos, te
 2. En cada ciudad hay 4 lugares para investigar. Cada visita cuesta 2 h.
 3. Los testigos dan pistas del siguiente destino y rasgos del ladrón.
 4. Se vuela a uno de 4 destinos (5 en rangos altos). El vuelo cuesta 3 h + 1 h por cada 800 km.
-5. Se rellenan los rasgos en el fichero de la Oficina. Con un único candidato se puede pedir la orden (2 h).
+5. Se rellenan los rasgos en el fichero de la Oficina. Con un único candidato, y 3 rasgos contados por testigos (4 desde el tercer rango), se puede pedir la orden (2 h).
 6. En la última ciudad hay que deducir en qué lugar se esconde el ladrón.
 7. Con la orden correcta, se detiene. Sin orden, o con la equivocada, escapa y el caso se pierde.
 
-**Tiempo:** empieza el lunes a las 8:00. De 23:00 a 7:00 se duerme automáticamente. El plazo se calcula simulando la ruta ideal y multiplicándola por un margen: 2,10 en el primer rango y 1,35 en el último.
+**Tiempo:** empieza el lunes a las 8:00. De 23:00 a 7:00 se duerme automáticamente. El plazo se calcula simulando la ruta ideal y multiplicándola por un margen: 1,90 en el primer rango y 1,27 en el último.
 
 **Ciudad equivocada:** nadie ha visto nada. Siempre se puede volver a la ciudad anterior.
 

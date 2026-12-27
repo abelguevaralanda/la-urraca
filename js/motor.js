@@ -8,6 +8,9 @@ import {
 
 const VUELOS = [3, 4, 4, 5, 5, 6, 6, 7, 7, 8];
 const VUELOS_FINAL = 9;
+// Dificultad por rango: plazo sobre la ruta ideal y proporción de pistas fáciles.
+const MARGEN = [1.9, 1.75, 1.6, 1.5, 1.45, 1.4, 1.36, 1.33, 1.3, 1.27];
+const PROB_FACIL = [0.85, 0.7, 0.55, 0.42, 0.32, 0.24, 0.18, 0.13, 0.09, 0.05];
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 const HORAS_VISITA = 2;
 const HORAS_ORDEN = 2;
@@ -103,8 +106,7 @@ function calcularPlazo(ruta, rango) {
     if (i === ruta.length - 2) hacer(HORAS_ORDEN);
     if (i < ruta.length - 1) hacer(horasVuelo(ciudad, ruta[i + 1]));
   });
-  const margen = 2.1 - (rango * (2.1 - 1.35)) / 9;
-  return Math.ceil(t * margen);
+  return Math.ceil(t * MARGEN[rango]);
 }
 
 // ---------- creación del caso ----------
@@ -134,14 +136,25 @@ function fraseAutomatica(destino, rng) {
   return elegir(frases, rng).replace('{X}', valor);
 }
 
+// Empieza por la pareja de rasgos que comparte con más compañeros de banda, para que no baste con ella.
+function ordenarRasgos(ladron, rng) {
+  const suyos = LADRON[ladron].rasgos;
+  const claves = barajar(Object.keys(RASGOS), rng);
+  const parecidos = (ks) => BANDA.filter((l) => l.id !== JEFA && ks.every((k) => l.rasgos[k] === suyos[k])).length;
+  const parejas = claves.flatMap((a, i) => claves.slice(i + 1).map((b) => [a, b]));
+  const mejor = parejas.reduce((m, p) => (parecidos(p) > parecidos(m) ? p : m));
+  const resto = claves.filter((k) => !mejor.includes(k));
+  // Cualquiera de los decisivos, junto a la pareja, debe señalar a una sola persona si es posible.
+  const quedan = (k) => BANDA.filter((l) => [...mejor, k].every((x) => l.rasgos[x] === suyos[x])).length;
+  return [...mejor, ...resto.sort((x, y) => quedan(x) - quedan(y))];
+}
+
 // Textos de todos los testigos de la ruta, decididos de antemano.
 function escribirGuion(ruta, lugares, escondite, ladron, rango, rng) {
   const textos = {};
-  const probFacil = 0.85 - (rango * (0.85 - 0.1)) / 9;
+  const probFacil = PROB_FACIL[rango];
   const conPista = ruta.length - 1;
-  const rasgosPorCiudad = conPista <= 3 ? 4 : conPista <= 5 ? 3 : 2;
-  const ordenRasgos = barajar(Object.keys(RASGOS), rng);
-  let n = 0;
+  const [primero, segundo, ...decisivos] = ordenarRasgos(ladron, rng);
 
   ruta.forEach((ciudad, i) => {
     const cuatro = lugares[ciudad];
@@ -157,12 +170,17 @@ function escribirGuion(ruta, lugares, escondite, ladron, rango, rng) {
     const [a, b, auto, soloRasgo] = barajar(cuatro, rng);
     const [p1, p2] = frasesUnicas(destino, probFacil, rng);
     const pistas = { [a]: p1, [b]: p2, [auto]: fraseAutomatica(destino, rng), [soloRasgo]: '' };
-    const conRasgo = [soloRasgo, ...barajar([a, b, auto], rng)].slice(0, rasgosPorCiudad);
+    // Tres tramos: los dos primeros dejan varios sospechosos; el último decide.
+    const tramo = Math.floor((i * 3) / conPista);
+    const claves = tramo === 2 ? decisivos
+      : Array(2).fill(tramo === 0 ? primero : segundo);
+    const conRasgo = [soloRasgo, ...barajar([a, b, auto], rng)];
     const rasgoDe = {};
-    for (const lugar of conRasgo) {
-      const clave = ordenRasgos[n++ % ordenRasgos.length];
-      rasgoDe[lugar] = elegir(RASGOS[clave].valores[LADRON[ladron].rasgos[clave]], rng);
-    }
+    const giro = rng() < 0.5 ? 1 : 0;
+    claves.forEach((clave, j) => {
+      const frases = RASGOS[clave].valores[LADRON[ladron].rasgos[clave]];
+      rasgoDe[conRasgo[j]] = frases[(j + giro) % frases.length];
+    });
     for (const lugar of cuatro) {
       const texto = [entrada(rng), pistas[lugar], rasgoDe[lugar]].filter(Boolean).join(' ');
       textos[`${ciudad}:${lugar}`] = { testigo: testigoDe(lugar, rng), texto, clase: 'pista' };
@@ -313,12 +331,21 @@ export function candidatos(rasgosParciales, carrera) {
   return BANDA.filter((l) => (conJefa || l.id !== JEFA) && pedidos.every(([k, v]) => l.rasgos[k] === v));
 }
 
+// Rasgos que algún testigo ha contado ya en este caso.
+export function rasgosProbados(caso) {
+  const dicho = caso.notas.filter((n) => n.clase === 'pista').map((n) => n.texto).join(' ');
+  return Object.keys(RASGOS).filter((k) => Object.values(RASGOS[k].valores).flat().some((f) => dicho.includes(f)));
+}
+export const rasgosExigidos = (caso) => (caso.rango < 2 ? 3 : 4);
+
 export function pedirOrden(caso, rasgosParciales, carrera) {
   exigirAbierto(caso);
   const lista = candidatos(rasgosParciales, carrera);
   // Sin candidato único no hay trámite: no cuesta horas. Repetir la misma orden, tampoco.
   if (lista.length !== 1) return { caso, ok: false, candidatos: lista };
   if (caso.orden === lista[0].id) return { caso, ok: true, candidatos: lista };
+  // Una sospecha no basta: tienen que respaldarla suficientes testimonios.
+  if (rasgosProbados(caso).length < rasgosExigidos(caso)) return { caso, ok: false, candidatos: lista };
   const c = copiar(caso);
   gastar(c, HORAS_ORDEN);
   c.orden = lista[0].id;

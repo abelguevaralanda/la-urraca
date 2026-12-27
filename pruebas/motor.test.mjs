@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../js/motor.js';
 import { CIUDADES, CIUDAD } from '../js/datos/ciudades.js';
-import { BANDA, RASGOS } from '../js/datos/banda.js';
+import { BANDA, LADRON, RASGOS } from '../js/datos/banda.js';
 import { LUGARES, RANGOS } from '../js/datos/textos.js';
 
 const VUELOS = [3, 4, 4, 5, 5, 6, 6, 7, 7, 8];
@@ -125,6 +125,30 @@ test('arresto: con y sin orden, y resuelve aunque se agote el plazo', () => {
   const no = M.pedirOrden(base, {}, carrera);
   assert.equal(no.ok, false);
   assert.equal(no.caso.t, 0);
+});
+
+test('orden: ni con el nombre basta sin testimonios suficientes', () => {
+  for (const [rango, exigidos] of [[0, 3], [1, 3], [2, 4], [9, 4]]) {
+    const carrera = carreraEn(rango);
+    for (let n = 0; n < 60; n++) {
+      const rng = semilla(900 + n);
+      let c = { ...M.nuevoCaso(carrera, rng), plazo: 1e9 };
+      const suyos = LADRON[c.ladron].rasgos;
+      assert.equal(M.rasgosExigidos(c), exigidos);
+      let ciudadOrden = null;
+      c.ruta.slice(0, -1).forEach((ciudad, i) => {
+        for (const lugar of c.lugares[ciudad]) {
+          c = M.visitar({ ...c, ciudad }, lugar, rng).caso;
+          const r = M.pedirOrden(c, suyos, carrera);
+          assert.equal(r.ok, M.rasgosProbados(c).length >= exigidos);
+          if (!r.ok) assert.equal(r.caso, c);
+          else ciudadOrden ??= i;
+        }
+      });
+      // Nunca antes del último tercio de la ruta, y siempre antes de la ciudad final.
+      assert.ok(ciudadOrden !== null && ciudadOrden * 3 >= 2 * (c.ruta.length - 1) - 2, `${rango}: ${ciudadOrden}`);
+    }
+  }
 });
 
 test('casos con semilla en todos los rangos: estructura, pistas, rasgos y jugador que acierta', (t) => {
